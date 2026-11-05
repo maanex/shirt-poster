@@ -10,6 +10,7 @@ const mapping = {
   'reference detected!!': /(?:(?:^|\s)referenc(?:\s|$))|(?:\Sreferenc(?:\S|$))/i,
   'hello': /(?:^|\W)hi(?:\W|$)/i,
   '🤨': /🤨|shirt/i,
+  'https://media.discordapp.net/attachments/975750923911581696/1567932262840934521/who-is-he.png': /i am|i'm/i,
 }
 
 export default defineModule({
