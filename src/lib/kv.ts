@@ -35,6 +35,34 @@ export namespace KV {
       type: 'float',
       default: 24
     },
+    'chess-rating.starboard-ratings': {
+      type: 'string',
+      default: null
+    },
+    'starboard.channel': {
+      type: 'string',
+      default: null
+    },
+    'starboard.emoji': {
+      type: 'string',
+      default: '📌'
+    },
+    'starboard.min-reactions': {
+      type: 'int',
+      default: 1
+    },
+    'starboard.self-react-penalty': {
+      type: 'int',
+      default: 0
+    },
+    'starboard.channels-whitelist': {
+      type: 'string',
+      default: null
+    },
+    'starboard.channels-blacklist': {
+      type: 'string',
+      default: null
+    },
   } as const
 
   type LooseAutocomplete<T extends string> = T | Omit<string, T>

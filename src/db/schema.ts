@@ -17,3 +17,13 @@ export const chessRatings = pgTable('chess_ratings', {
   userId: bigint('user_id', { mode: 'bigint' }).notNull(),
   chessRating: text('chess_rating').$type<ChessRating>().notNull(),
 })
+
+export const starboardMessages = pgTable('starboard_messages', {
+  originalMessageId: bigint('original_message_id', { mode: 'bigint' }).primaryKey(),
+  originalChannelId: bigint('original_channel_id', { mode: 'bigint' }).notNull(),
+  starboardMessageId: bigint('starboard_message_id', { mode: 'bigint' }).notNull(),
+  starboardChannelId: bigint('starboard_channel_id', { mode: 'bigint' }).notNull(),
+  guildId: bigint('guild_id', { mode: 'bigint' }).notNull(),
+  lastEmoji: text('last_emoji').notNull(),
+  createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
+})

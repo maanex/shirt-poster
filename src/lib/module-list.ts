@@ -1,9 +1,10 @@
-import chatHistory from "../modules/chat-history"
-import chessRating from "../modules/chess-rating"
-import dailyPoll from "../modules/daily-poll/daily-poll"
-import directTalk from "../modules/direct-talk"
-import wordReactions from "../modules/word-reactions"
-import type { Module } from "./module"
+import chatHistory from '../modules/chat-history'
+import chessRating from '../modules/chess-rating'
+import dailyPoll from '../modules/daily-poll'
+import directTalk from '../modules/direct-talk'
+import starboard from '../modules/starboard'
+import wordReactions from '../modules/word-reactions'
+import type { Module } from './module'
 
 
 export const moduleList = [
@@ -12,4 +13,5 @@ export const moduleList = [
   dailyPoll,
   directTalk,
   chessRating,
+  starboard,
 ] satisfies Module[]

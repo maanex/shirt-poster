@@ -4,11 +4,10 @@ import { KV } from '../../lib/kv'
 import { defineModule } from '../../lib/module'
 import { debugLog, getDecisionClient } from '../../lib/system-one'
 import { parseDiscordMessage } from '../chat-history'
+import { starMessage } from '../starboard'
 import { collectConversationMessages, formatConversation } from './conversation-builder'
 import { CHESS_RATING_CRITERIA, CHESS_RATING_EMOJIS, CHESS_RATING_INSTRUCTIONS, type ChessRating } from './types'
 
-export * from './types'
-export * from './conversation-builder'
 
 // In-memory cache of rated messages: messageId -> ChessRating
 export const ratingCache = new Map<string, ChessRating>()
@@ -160,6 +159,13 @@ export default defineModule({
           await msg.react(emojiId)
         } catch (err) {
           console.error(`[ChessRating] Failed to react to message ${msg.id}:`, err)
+        }
+
+        const starboardRatings = KV.get('chess-rating.starboard-ratings', { guild })?.trim()
+        if (starboardRatings) {
+          const allowed = starboardRatings.toLowerCase().split(/[\s,]+/).filter(Boolean)
+          if (allowed.includes('*') || allowed.includes(answer.choice.toLowerCase()))
+            await starMessage(msg, { emoji, count: 1 })
         }
       })
     },
