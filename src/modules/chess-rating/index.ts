@@ -46,6 +46,14 @@ export function isChannelOptedIn(guildId: string | null | undefined, channelId: 
 }
 
 /**
+ * Checks if a comma- or space-separated rating list in KV contains the given rating (or `*`).
+ */
+function ratingListIncludes(key: 'chess-rating.muted-ratings' | 'chess-rating.starboard-ratings', guild: bigint, rating: ChessRating): boolean {
+  const list = KV.get(key, { guild })?.trim().toLowerCase().split(/[\s,]+/) ?? []
+  return list.includes('*') || list.includes(rating.toLowerCase())
+}
+
+/**
  * Checks if the top probability is at least minGap higher than the second highest probability.
  */
 export function meetsConfidenceGap(
@@ -153,20 +161,16 @@ export default defineModule({
           return
         }
 
-        const emojiId = emoji.match(/:(\d+)>/)?.[1] ?? emoji
-
-        try {
-          await msg.react(emojiId)
-        } catch (err) {
-          console.error(`[ChessRating] Failed to react to message ${msg.id}:`, err)
+        if (!ratingListIncludes('chess-rating.muted-ratings', guild, answer.choice)) {
+          try {
+            await msg.react(emoji.match(/:(\d+)>/)?.[1] ?? emoji)
+          } catch (err) {
+            console.error(`[ChessRating] Failed to react to message ${msg.id}:`, err)
+          }
         }
 
-        const starboardRatings = KV.get('chess-rating.starboard-ratings', { guild })?.trim()
-        if (starboardRatings) {
-          const allowed = starboardRatings.toLowerCase().split(/[\s,]+/).filter(Boolean)
-          if (allowed.includes('*') || allowed.includes(answer.choice.toLowerCase()))
-            await starMessage(msg, { emoji, count: 1 })
-        }
+        if (ratingListIncludes('chess-rating.starboard-ratings', guild, answer.choice))
+          await starMessage(msg, { emoji, count: 1 })
       })
     },
   },

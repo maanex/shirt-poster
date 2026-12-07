@@ -33,6 +33,7 @@
 
 ## Functions & Organization
 - **No inner `function` keywords**: Never declare nested functions inside other functions using the `function` keyword. Use arrow functions (`const helper = () => ...`).
+- **Top-level helpers use `function`**: The arrow-function rule only applies to nested functions. Module-level helpers must be `function` declarations, never `const helper = () => ...`.
 - **File Structure & Export Order**:
   - `export default` belongs at the very end of the file.
   - Sort functions contextually (group types, state, helpers, handlers, and public APIs logically).

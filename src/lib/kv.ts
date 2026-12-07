@@ -39,6 +39,10 @@ export namespace KV {
       type: 'string',
       default: null
     },
+    'chess-rating.muted-ratings': {
+      type: 'string',
+      default: null
+    },
     'starboard.channel': {
       type: 'string',
       default: null
