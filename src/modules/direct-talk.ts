@@ -1,6 +1,7 @@
 import { EmojiRegex, SimpleEmailRegex } from "../lib/const"
 import { defineModule } from "../lib/module"
 import { pickOne } from "../lib/utils"
+import { getAvatarEmoji } from './avatar-emojis'
 
 
 export default defineModule({
@@ -21,6 +22,11 @@ export default defineModule({
 
         if (content === 'redeem') {
           msg.reply(`lol, baited`)
+          return
+        }
+
+        if (content === 'avatar') {
+          msg.reply(await getAvatarEmoji(msg.author) ?? 'no avatar emoji for you')
           return
         }
 

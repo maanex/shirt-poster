@@ -18,6 +18,13 @@ export const chessRatings = pgTable('chess_ratings', {
   chessRating: text('chess_rating').$type<ChessRating>().notNull(),
 })
 
+export const avatarEmojis = pgTable('avatar_emojis', {
+  userId: bigint('user_id', { mode: 'bigint' }).primaryKey(),
+  emojiId: bigint('emoji_id', { mode: 'bigint' }).notNull(),
+  avatarHash: text('avatar_hash').notNull(),
+  lastUsed: timestamp('last_used', { withTimezone: true }).defaultNow().notNull(),
+})
+
 export const starboardMessages = pgTable('starboard_messages', {
   originalMessageId: bigint('original_message_id', { mode: 'bigint' }).primaryKey(),
   originalChannelId: bigint('original_channel_id', { mode: 'bigint' }).notNull(),

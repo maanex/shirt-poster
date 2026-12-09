@@ -1,3 +1,4 @@
+import avatarEmojis from '../modules/avatar-emojis'
 import chatHistory from '../modules/chat-history'
 import chessRating from '../modules/chess-rating'
 import dailyPoll from '../modules/daily-poll'
@@ -14,4 +15,5 @@ export const moduleList = [
   directTalk,
   chessRating,
   starboard,
+  avatarEmojis,
 ] satisfies Module[]
