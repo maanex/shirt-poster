@@ -111,7 +111,8 @@ const buildMessageContent = (message: Message): string => {
 const getBestReaction = async (
   message: Message,
   allowedEmojiConfig: string,
-  selfReactPenalty: number
+  selfReactPenalty: number,
+  countBotReactions: boolean
 ): Promise<{ emojiIdentifier: string; count: number } | null> => {
   let best: { emojiIdentifier: string; count: number } | null = null
 
@@ -120,15 +121,16 @@ const getBestReaction = async (
       continue
 
     let effectiveCount = reaction.count
-    if (selfReactPenalty > 0 && effectiveCount > 0) {
-      let hasSelfReacted = reaction.users.cache.has(message.author.id)
-      if (!hasSelfReacted) {
-        const users = await reaction.users.fetch().catch(() => null)
-        hasSelfReacted = users?.has(message.author.id) ?? false
-      }
-      if (hasSelfReacted)
-        effectiveCount = Math.max(0, effectiveCount - selfReactPenalty)
-    }
+    const users = effectiveCount > 0 && (selfReactPenalty > 0 || !countBotReactions)
+      ? await reaction.users.fetch().catch(() => null)
+      : null
+
+    if (users && !countBotReactions)
+      effectiveCount -= users.filter(user => user.bot).size
+
+    // a bot author's own reaction was already removed above
+    if (selfReactPenalty > 0 && users?.has(message.author.id) && (countBotReactions || !message.author.bot))
+      effectiveCount = Math.max(0, effectiveCount - selfReactPenalty)
 
     if (!best || effectiveCount > best.count) {
       best = {
@@ -141,7 +143,8 @@ const getBestReaction = async (
   return best
 }
 
-const buildActionRow = (emojiIdentifier: string, count: number, originalUrl: string) => {
+/** count is omitted for locked entries */
+const buildActionRow = (emojiIdentifier: string, count: number | undefined, originalUrl: string) => {
   return {
     type: ComponentType.ActionRow,
     components: [
@@ -150,7 +153,7 @@ const buildActionRow = (emojiIdentifier: string, count: number, originalUrl: str
         style: ButtonStyle.Secondary,
         customId: 'starboard_counter',
         disabled: true,
-        label: `${count}`,
+        label: count === undefined ? undefined : `${count}`,
         emoji: resolveButtonEmoji(emojiIdentifier)
       },
       {
@@ -187,8 +190,8 @@ const isChannelAllowed = (guildId: bigint, channelId: string, parentChannelId?: 
 let discordClient: Client | null = null
 
 export type StarMessageOptions = {
+  /** locks the entry to this emoji: reactions can't override it and no count is shown */
   emoji?: string
-  count?: number
   client?: Client
 }
 
@@ -232,17 +235,21 @@ const syncStarboardMessage = async (
     const allowedEmoji = KV.get('starboard.emoji', { guild: guildBigInt })?.trim() || '📌'
     const minReactions = KV.getInt('starboard.min-reactions', { guild: guildBigInt, default: 1 })
     const selfReactPenalty = KV.getInt('starboard.self-react-penalty', { guild: guildBigInt, default: 0 })
+    const countBotReactions = KV.getBool('starboard.count-bot-reactions', { guild: guildBigInt, default: false })
 
     const [ existing ] = await db
       .select()
       .from(starboardMessages)
       .where(eq(starboardMessages.originalMessageId, BigInt(fullMessage.id)))
 
-    const bestReaction = await getBestReaction(fullMessage, allowedEmoji, selfReactPenalty)
+    if (existing?.locked && !options?.emoji)
+      return true
+
+    const bestReaction = options?.emoji ? null : await getBestReaction(fullMessage, allowedEmoji, selfReactPenalty, countBotReactions)
 
     if (existing) {
       const activeEmoji = options?.emoji ?? bestReaction?.emojiIdentifier ?? existing.lastEmoji
-      const activeCount = options?.count ?? bestReaction?.count ?? 0
+      const activeCount = options?.emoji ? undefined : bestReaction?.count ?? 0
 
       await webhook.editMessage(String(existing.starboardMessageId), {
         components: [
@@ -251,10 +258,10 @@ const syncStarboardMessage = async (
         ...(targetChannel.isThread() ? { threadId: targetChannel.id } : {})
       }).catch(() => null)
 
-      if (activeEmoji !== existing.lastEmoji) {
+      if (activeEmoji !== existing.lastEmoji || options?.emoji) {
         await db
           .update(starboardMessages)
-          .set({ lastEmoji: activeEmoji })
+          .set({ lastEmoji: activeEmoji, locked: !!options?.emoji })
           .where(eq(starboardMessages.originalMessageId, BigInt(fullMessage.id)))
           .catch(() => null)
       }
@@ -262,9 +269,9 @@ const syncStarboardMessage = async (
     }
 
     const emojiToUse = options?.emoji ?? bestReaction?.emojiIdentifier
-    const countToUse = options?.count ?? bestReaction?.count
+    const countToUse = options?.emoji ? undefined : bestReaction?.count
 
-    if (!emojiToUse || countToUse === undefined || (options?.count === undefined && countToUse < minReactions))
+    if (!emojiToUse || (!options?.emoji && (countToUse === undefined || countToUse < minReactions)))
       return false
 
     const content = buildMessageContent(fullMessage)
@@ -291,7 +298,8 @@ const syncStarboardMessage = async (
       starboardMessageId: BigInt(sent.id),
       starboardChannelId: BigInt(targetChannel.id),
       guildId: guildBigInt,
-      lastEmoji: emojiToUse
+      lastEmoji: emojiToUse,
+      locked: !!options?.emoji
     }).catch(() => null)
 
     return true

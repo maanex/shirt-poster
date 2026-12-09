@@ -170,7 +170,7 @@ export default defineModule({
         }
 
         if (ratingListIncludes('chess-rating.starboard-ratings', guild, answer.choice))
-          await starMessage(msg, { emoji, count: 1 })
+          await starMessage(msg, { emoji })
       })
     },
   },

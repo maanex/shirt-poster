@@ -1,5 +1,5 @@
 import { sql } from 'drizzle-orm'
-import { bigint, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
+import { bigint, boolean, pgTable, text, timestamp, uniqueIndex } from 'drizzle-orm/pg-core'
 import type { ChessRating } from '../modules/chess-rating/types'
 
 
@@ -32,5 +32,7 @@ export const starboardMessages = pgTable('starboard_messages', {
   starboardChannelId: bigint('starboard_channel_id', { mode: 'bigint' }).notNull(),
   guildId: bigint('guild_id', { mode: 'bigint' }).notNull(),
   lastEmoji: text('last_emoji').notNull(),
+  /** set when the emoji was given explicitly (e.g. by a chess rating): reactions can't override it and no count is shown */
+  locked: boolean('locked').default(false).notNull(),
   createdAt: timestamp('created_at', { withTimezone: true }).defaultNow().notNull(),
 })

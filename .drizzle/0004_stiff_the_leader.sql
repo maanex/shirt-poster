@@ -1,0 +1,1 @@
+ALTER TABLE "starboard_messages" ADD COLUMN "locked" boolean DEFAULT false NOT NULL;

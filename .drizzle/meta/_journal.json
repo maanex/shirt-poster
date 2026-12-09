@@ -29,6 +29,13 @@
       "when": 1796646434181,
       "tag": "0003_loud_penance",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796810871890,
+      "tag": "0004_stiff_the_leader",
+      "breakpoints": true
     }
   ]
 }

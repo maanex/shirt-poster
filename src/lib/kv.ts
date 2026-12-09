@@ -59,6 +59,10 @@ export namespace KV {
       type: 'int',
       default: 0
     },
+    'starboard.count-bot-reactions': {
+      type: 'boolean',
+      default: false
+    },
     'starboard.channels-whitelist': {
       type: 'string',
       default: null
